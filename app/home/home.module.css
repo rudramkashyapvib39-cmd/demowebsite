@@ -1,0 +1,304 @@
+.hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  overflow:hidden;
+  background:radial-gradient(circle at 75% 32%,#1f2f78 0%,#131a52 52%,#0b1038 100%);
+  display:flex;
+  align-items:center;
+  padding:150px 6vw 190px;
+}
+.photo{
+  position:absolute;
+  inset:0;
+  background:url(/images/hero-lab.jpg) center/cover no-repeat;
+  opacity:.24;
+  animation:drift 22s ease-in-out infinite alternate;
+}
+.veil{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(95deg,rgba(242,244,255,.94) 0%,rgba(232,237,255,.84) 36%,rgba(22,30,88,.25) 66%,rgba(11,16,56,.18) 100%);
+  pointer-events:none;
+}
+.holo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+.copy{
+  position:relative;
+  z-index:2;
+  max-width:540px;
+  animation:rise .9s ease both;
+  pointer-events:auto;
+}
+.title{
+  font-size:clamp(40px,6vw,76px);
+  line-height:1.05;
+  color:#13134f;
+  margin:0 0 22px;
+  font-weight:800;
+  letter-spacing:-.5px;
+}
+.tag{
+  font-size:clamp(22px,2.6vw,32px);
+  font-weight:700;
+  color:#1c236e;
+  line-height:1.3;
+  margin:0 0 20px;
+}
+.desc{
+  font-size:17px;
+  color:#262c69;
+  max-width:430px;
+  margin:0 0 28px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:#3b2f9a;
+  color:#fff;
+  text-decoration:none;
+  padding:14px 28px;
+  border-radius:999px;
+  font-weight:600;
+  box-shadow:0 12px 28px rgba(47,42,138,.28);
+  transition:transform .25s ease,background .25s ease,box-shadow .25s ease;
+}
+.btn:hover{
+  background:#4e3dc2;
+  transform:translateX(4px);
+  box-shadow:0 16px 34px rgba(0,229,255,.24);
+}
+.btn:focus-visible{
+  outline:3px solid #00e5ff;
+  outline-offset:3px;
+}
+.strip{
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  max-width:960px;
+  margin:-110px 0 0 6vw;
+  padding:22px;
+  border-radius:34px 34px 34px 12px;
+  background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(240,244,255,.52));
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 18px 50px rgba(19,19,79,.16);
+}
+.feature{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:16px 12px;
+  border-radius:22px;
+  text-align:center;
+  color:#1b1b55;
+  border:1px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.45);
+  transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .18s ease,box-shadow .25s ease,border-color .25s ease;
+  animation:rise .8s ease both;
+  animation-delay:calc(.35s + var(--i)*.1s);
+}
+.feature::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(0,229,255,.22),transparent 70%);
+  opacity:0;
+  transition:opacity .25s ease;
+  pointer-events:none;
+}
+.feature:hover{
+  box-shadow:0 12px 28px rgba(47,42,138,.14);
+  border-color:rgba(0,229,255,.45);
+}
+.feature:hover::before{
+  opacity:1;
+}
+.icon{
+  position:relative;
+  z-index:1;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#2b3ac8;
+  background:#f1f4ff;
+  border:1px solid #d9dcf7;
+  transition:transform .3s ease,box-shadow .3s ease,color .3s ease;
+}
+.feature:hover .icon{
+  transform:translateY(-4px) scale(1.04);
+  color:#0891b2;
+  box-shadow:0 8px 22px rgba(0,210,255,.25);
+}
+.featTitle{
+  position:relative;
+  z-index:1;
+  font-weight:700;
+  font-size:15px;
+  color:#13134f;
+}
+.featSub{
+  position:relative;
+  z-index:1;
+  font-size:12.5px;
+  color:#464b80;
+  line-height:1.35;
+}
+.clips{
+  padding:88px 6vw 74px;
+  background:#fff;
+}
+.clips h2{
+  color:#13134f;
+  font-size:clamp(26px,3vw,36px);
+  margin:0 0 24px;
+}
+.clipGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:22px;
+}
+.clipGrid figure{
+  margin:0;
+}
+.clipCard{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:16px;
+  background:#0e1545;
+  border:1px solid #d4daf9;
+  box-shadow:0 10px 28px rgba(19,19,79,.1);
+  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .18s ease,box-shadow .28s ease,border-color .28s ease;
+  outline:none;
+}
+.clipCard::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(0,229,255,.18),transparent 70%);
+  opacity:0;
+  transition:opacity .25s ease;
+  pointer-events:none;
+}
+.clipCard:hover,.clipCard:focus-visible{
+  box-shadow:0 18px 40px rgba(19,19,79,.2),0 0 0 2px rgba(0,229,255,.55);
+  border-color:#00d8f0;
+}
+.clipCard:hover::after,.clipCard:focus-visible::after{
+  opacity:1;
+}
+.clipCard video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.empty{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#131b52,#1d2b73);
+  color:#a5f3fc;
+}
+.simStage{
+  position:relative;
+  width:78%;
+  height:56%;
+  border-radius:10px;
+  border:1px dashed rgba(103,232,249,.3);
+  overflow:hidden;
+}
+.simLine{
+  position:absolute;
+  left:8%;
+  right:8%;
+  bottom:22%;
+  height:2px;
+  background:rgba(0,229,255,.5);
+  box-shadow:0 0 10px #00e5ff;
+}
+.simRunner{
+  position:absolute;
+  left:18%;
+  bottom:24%;
+  width:22px;
+  height:44px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#67e8f9,#00d8f0);
+  box-shadow:0 0 18px rgba(0,229,255,.85);
+  animation-play-state:paused;
+}
+.clipPlaying .simRunner{
+  animation-play-state:running;
+}
+.sim_gait .simRunner{animation:simSlide 2.6s linear infinite paused}
+.sim_squat .simRunner{left:46%;animation:simSquat 1.4s ease-in-out infinite paused}
+.sim_sprint .simRunner{animation:simSlide 1.4s linear infinite paused}
+.clipPlaying .sim_gait .simRunner,
+.clipPlaying .sim_squat .simRunner,
+.clipPlaying .sim_sprint .simRunner{
+  animation-play-state:running;
+}
+.clipHint{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  color:#ecfeff;
+  background:rgba(255,255,255,.16);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.35);
+}
+.clipGrid figcaption{
+  margin-top:10px;
+  color:#1b1f5c;
+  font-weight:700;
+  font-size:16px;
+}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes drift{to{transform:scale(1.05)}}
+@keyframes simSlide{
+  0%{transform:translateX(-30px)}
+  100%{transform:translateX(190px)}
+}
+@keyframes simSquat{
+  0%,100%{transform:scaleY(1) translateY(0)}
+  50%{transform:scaleY(.62) translateY(14px)}
+}
+@media(max-width:900px){
+  .veil{background:linear-gradient(180deg,rgba(242,244,255,.94) 0%,rgba(232,237,255,.82) 56%,rgba(19,26,82,.35) 100%)}
+  .strip{grid-template-columns:repeat(2,1fr);margin:-80px 16px 0}
+  .hero{padding-bottom:150px}
+}
+@media(prefers-reduced-motion:reduce){
+  .photo,.copy,.feature,.simRunner{animation:none}
+  .feature,.clipCard{transform:none}
+}

@@ -1,0 +1,22 @@
+"use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import HoloRunner from "./HoloRunner";
+import styles from "./home.module.css";
+
+export default function Hero() {
+  return (
+    <section className={styles.hero}>
+      {/* Put your lab photo at public/images/hero-lab.jpg */}
+      <div className={styles.photo} aria-hidden="true" />
+      <div className={styles.veil} aria-hidden="true" />
+      <HoloRunner className={styles.holo} />
+      <div className={styles.copy}>
+        <h1 className={styles.title}>Motion Lab<br />VIT Chennai</h1>
+        <p className={styles.tag}>Analyzing Movement.<br />Advancing Science.</p>
+        <p className={styles.desc}>A premier research laboratory in biomechanics, motion analysis and human performance.</p>
+        <Link href="/equipment" className={styles.btn}>Explore More <ArrowRight size={18} /></Link>
+      </div>
+    </section>
+  );
+}

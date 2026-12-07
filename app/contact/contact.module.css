@@ -1,0 +1,5 @@
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{height:100%;padding:24px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(60,50,150,.07);transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(60,50,150,.15)}
+.card span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#eeedff;color:#3a34b0;margin-bottom:12px}
+.card h3{margin:0 0 6px;color:var(--navy)}.card p{margin:0}.card a{color:var(--blue);font-weight:600;word-break:break-word}

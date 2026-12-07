@@ -1,0 +1,32 @@
+.list{max-width:1180px;margin:auto;padding:30px 6vw 70px}
+.row{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(20px,4vw,56px);align-items:center;padding:34px 0;border-bottom:1px solid var(--line)}
+.name{display:flex;align-items:center;gap:18px}
+.name h2{margin:0;color:var(--navy);font-size:clamp(22px,2.8vw,34px)}
+.num{font-size:clamp(28px,4vw,48px);font-weight:800;color:#c7cbf6;line-height:1}
+.photo{position:relative;overflow:hidden;border-radius:24px;aspect-ratio:16/10;box-shadow:0 16px 44px rgba(60,50,150,.18);background:#e6e8ff;outline:none}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.photo:hover img,.photo:focus img{transform:scale(1.06)}
+.photo:focus-visible{outline:3px solid #6a5ae0;outline-offset:4px}
+.ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:16px;color:#3a34b0;font-weight:600;background:linear-gradient(135deg,#dfe2ff,#b9c0f5)}
+.tip{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:14px;
+  padding:12px 18px;
+  border-radius:16px;
+  background:rgba(255,255,255,.24);
+  backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 8px 26px rgba(19,19,79,.14);
+  color:#13134f;
+  font-weight:700;
+  opacity:0;
+  transform:translateY(14px);
+  transition:transform .35s ease,opacity .35s ease;
+}
+.photo:hover .tip,.photo:focus .tip{opacity:1;transform:translateY(0)}
+@media(hover:none){.tip{opacity:1;transform:none}}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:16px}}
+@media(prefers-reduced-motion:reduce){.photo img,.tip{transition:none}}
