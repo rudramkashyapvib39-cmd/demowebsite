@@ -51,6 +51,8 @@ export async function POST(req) {
     appointmentStatus: apptLabel[reg.appointment_status] || reg.appointment_status,
     visitDate: reg.visit_date || "Pending administrator confirmation",
     preferredSlot1: isOwner ? reg.preferred_slot_1 : undefined,
+    approvedBy: isOwner ? reg.approved_by : undefined,
+    approvedAt: isOwner ? reg.approved_at : undefined,
     adminNote: isOwner ? reg.admin_note : undefined,
     isOwner,
     canDownloadPdf,

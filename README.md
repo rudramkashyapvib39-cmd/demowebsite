@@ -2,13 +2,13 @@
 
 Next.js (App Router) public website, Gmail OTP user portal, service booking, Razorpay checkout, PDF registration certificate generator, and protected administrator portal.
 
-## Run locally
+## Run locally (Zero-Quota SQLite Database Included)
 1. `npm install`
-2. Copy `.env.example` to `.env.local` and fill in your secrets (`DATABASE_URL`, `SESSION_SECRET`, `OTP_SECRET`, `CAPTCHA_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `ADMIN_EMAILS`).
-3. Create a PostgreSQL DB (Neon / Supabase / local) and run `db/schema.sql` (`node scripts/init-db.mjs`).
+2. Copy `.env.example` to `.env.local` and set `ADMIN_EMAILS=yourname@gmail.com` (plus `SESSION_SECRET`, `OTP_SECRET`, `CAPTCHA_SECRET`).
+3. Optional: run `npm run db:init` (automatically creates `data/motionx.db` with WAL mode & seeded services, or initializes PostgreSQL if `DATABASE_URL` is set).
 4. `npm run dev` → http://localhost:3000
 
-> Note: Without `DATABASE_URL` or `RAZORPAY_KEY_ID`, the app runs in safe local demo mode (local JSON store + demo OTP + Razorpay demo preview) so every workflow can be tested immediately.
+> **No database credit exhaustion:** Out of the box, MotionX uses Node's built-in persistent SQLite SQL engine (`data/motionx.db`) with zero external quotas or read/write limits. To switch to self-hosted or managed PostgreSQL later, simply set `DATABASE_URL` in `.env.local` and run `npm run db:init`.
 
 ## Routes & Modules
 - `/` (`app/home`) – Hero with 3 cyan human exercise animations (squat, jump, push-up), interactive cursor telemetry, research areas, hover-to-play clips
