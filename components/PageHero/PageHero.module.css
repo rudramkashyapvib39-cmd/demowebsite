@@ -8,5 +8,5 @@
 .orb i:nth-child(2){animation-delay:2.3s}.orb i:nth-child(3){animation-delay:4.6s}
 @keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.15);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media(max-width:700px){.hero{padding:120px 6vw 50px}.orb{width:260px;height:260px;right:-90px}}
+@media(max-width:700px){.hero{padding:156px 6vw 50px}.orb{width:260px;height:260px;right:-90px}}
 @media(prefers-reduced-motion:reduce){.copy,.orb i{animation:none}}

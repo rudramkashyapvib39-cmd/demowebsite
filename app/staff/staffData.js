@@ -1,5 +1,7 @@
-// Edit this file to change staff details, photos, LinkedIn URLs, and emails.
-// Dummy photos are placed in public/images/staff/ (staff-1.jpg .. staff-4.jpg) - replace them with real photos.
+// Edit this file to change staff details, photos, LinkedIn URLs and emails.
+// Photos go in public/images/staff/. Replace the sample photos with real ones.
+
+// FULL TILES: faculty and lead staff (keep to 3 or 4)
 export const staff = [
   {
     name: "Dr. Anjali Sharma",
@@ -25,12 +27,12 @@ export const staff = [
     linkedin: "https://www.linkedin.com",
     email: "motionlab@vit.ac.in",
   },
-  {
-    name: "Arjun Verma",
-    role: "PhD Scholar · Gait Modeling & Signal Processing",
-    photo: "/images/staff/staff-4.jpg",
-    bio: "Develops computational pipelines for 3D joint-angle estimation, inverse dynamics, and automated rehabilitation feedback. Assists with calibration, software tooling, and student workshops.",
-    linkedin: "https://www.linkedin.com",
-    email: "motionlab@vit.ac.in",
-  },
+];
+
+// SMALL TILES: research scholars (add as many as you like)
+export const scholars = [
+  { name: "Arjun Verma", role: "PhD Scholar · Gait Modeling", photo: "/images/staff/staff-4.jpg", linkedin: "https://www.linkedin.com", email: "motionlab@vit.ac.in" },
+  { name: "Scholar Name", role: "Research Scholar", photo: "", linkedin: "", email: "" },
+  { name: "Scholar Name", role: "Research Scholar", photo: "", linkedin: "", email: "" },
+  { name: "Scholar Name", role: "Research Scholar", photo: "", linkedin: "", email: "" },
 ];

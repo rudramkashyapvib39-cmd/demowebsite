@@ -203,9 +203,25 @@
   font-weight:800;
   font-size:44px;
 }
+.scholars{max-width:1080px;margin:56px auto 0}
+.scholarsTitle{color:#13134f;font-size:clamp(22px,2.6vw,30px);margin:0 0 20px;display:flex;align-items:center;gap:14px}
+.scholarsTitle::after{content:"";flex:1;height:1px;background:#d9dcf7}
+.miniGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.mini{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;padding:20px 14px;border-radius:20px;background:rgba(255,255,255,.92);border:1px solid #d9dcf7;box-shadow:0 8px 22px rgba(60,50,150,.08);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.mini:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(60,50,150,.15);border-color:#b9c0f5}
+.miniPhoto{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#e6e8ff;border:3px solid #fff;box-shadow:0 0 0 2px #c7cbf6;display:grid;place-items:center;color:#3a34b0;font-weight:800;font-size:24px;margin-bottom:12px}
+.miniPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.mini h3{margin:0;font-size:16px;color:#13134f}
+.mini p{margin:4px 0 12px;font-size:13px;color:#4a46c0;font-weight:600;line-height:1.35}
+.miniLinks{display:flex;gap:8px;margin-top:auto}
+.miniLinks a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid #3b2f9a;color:#3b2f9a;transition:.25s}
+.miniLinks a:hover{background:#3b2f9a;color:#fff}
+.miniLinks a[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.miniLinks a:focus-visible{outline:3px solid #6a5ae0;outline-offset:2px}
+@media(max-width:520px){.miniGrid{grid-template-columns:repeat(2,1fr);gap:12px}.mini{padding:16px 10px}.miniPhoto{width:70px;height:70px}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(max-width:860px){
-  .hero{grid-template-columns:1fr;padding-top:130px}
+  .hero{grid-template-columns:1fr;padding-top:160px}
   .photo{min-height:240px;border-radius:56px 24px 24px 24px}
   .card{grid-template-columns:1fr;padding:22px}
   .portrait{max-width:300px;justify-self:start}

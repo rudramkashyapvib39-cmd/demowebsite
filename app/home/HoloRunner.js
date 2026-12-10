@@ -35,8 +35,8 @@ export default function HoloRunner({ className = "" }) {
     function resize() {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(320, rect.width);
-      height = Math.max(360, rect.height);
+      width = Math.max(240, rect.width);
+      height = Math.max(260, rect.height);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -74,7 +74,7 @@ export default function HoloRunner({ className = "" }) {
       }
     };
 
-    const host = canvas.parentElement;
+    const host = canvas.closest("section") || canvas.parentElement;
     host?.addEventListener("pointermove", onMove);
     host?.addEventListener("pointerleave", onLeave);
     host?.addEventListener("pointerdown", onDown);
@@ -367,6 +367,84 @@ export default function HoloRunner({ className = "" }) {
       };
     }
 
+    // Motion-capture style marker points on every joint, with live joint-angle read-outs
+    const jointAngle = (a, b, c) => {
+      const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+      return Math.round((Math.atan2(Math.abs(v1x * v2y - v1y * v2x), v1x * v2x + v1y * v2y) * 180) / Math.PI);
+    };
+
+    function drawTag(px, py, text, dx, dy, align) {
+      ctx.save();
+      ctx.font = "700 10.5px Inter, Segoe UI, sans-serif";
+      const w = ctx.measureText(text).width + 16;
+      const tx = px + dx;
+      const ty = py + dy;
+      const left = align === "right" ? tx - w : tx;
+      ctx.strokeStyle = "rgba(165, 243, 252, 0.75)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(align === "right" ? left + w : left, ty + 10);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(11, 18, 58, 0.82)";
+      ctx.strokeStyle = "rgba(0, 242, 255, 0.8)";
+      ctx.beginPath();
+      ctx.roundRect(left, ty, w, 20, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e0feff";
+      ctx.textAlign = "center";
+      ctx.fillText(text, left + w / 2, ty + 14);
+      ctx.restore();
+    }
+
+    function drawMarkers(pose, scale, t, kind, showTags) {
+      const f = pose.frontLeg, a = pose.frontArm;
+      const pts = [
+        [pose.headX, pose.headY, 1], [pose.shX, pose.shY, 1], [pose.hipX, pose.hipY, 1],
+        [a.elX, a.elY, 1], [a.wrX, a.wrY, 1],
+        [f.knX, f.knY, 1], [f.anX, f.anY, 1], [f.toeX, f.toeY, 0.8],
+        [pose.backLeg.knX, pose.backLeg.knY, 0.55], [pose.backArm.elX, pose.backArm.elY, 0.55],
+      ];
+      const r = Math.max(2.6, 3.4 * scale);
+      pts.forEach(([x, y, k], i) => {
+        const pulse = reduced ? 0.5 : (Math.sin(t * 3 + i * 0.7) + 1) / 2;
+        ctx.save();
+        ctx.globalAlpha = k;
+        ctx.strokeStyle = `rgba(0, 242, 255, ${0.25 + pulse * 0.35})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 2 + pulse * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowColor = "#00f2ff";
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#00c8e8";
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (!showTags) return;
+      const kneeA = jointAngle({ x: pose.hipX, y: pose.hipY }, { x: f.knX, y: f.knY }, { x: f.anX, y: f.anY });
+      const hipA = jointAngle({ x: pose.shX, y: pose.shY }, { x: pose.hipX, y: pose.hipY }, { x: f.knX, y: f.knY });
+      const elbA = jointAngle({ x: pose.shX, y: pose.shY }, { x: a.elX, y: a.elY }, { x: a.wrX, y: a.wrY });
+      if (kind === 0) {
+        drawTag(f.knX, f.knY, `KNEE ${kneeA}°`, 16, -4, "left");
+        drawTag(pose.hipX, pose.hipY, `HIP ${hipA}°`, -16, -4, "right");
+      } else if (kind === 1) {
+        drawTag(f.knX, f.knY, `KNEE ${kneeA}°`, 16, -4, "left");
+        drawTag(a.wrX, a.wrY, "ARM SWING", 14, -18, "left");
+      } else {
+        drawTag(a.elX, a.elY, `ELBOW ${elbA}°`, -12, -34, "right");
+        drawTag(pose.hipX, pose.hipY, `HIP ${hipA}°`, 8, -40, "left");
+      }
+    }
+
     function drawSparkleStar(x, y, size, alpha) {
       ctx.save();
       ctx.translate(x, y);
@@ -421,7 +499,7 @@ export default function HoloRunner({ className = "" }) {
 
       // 2. Floor baseline for the three athletes
       const groundY = Math.round(height * 0.78);
-      const stageStart = width < 900 ? width * 0.08 : width * 0.43;
+      const stageStart = width < 900 ? width * 0.04 : width * 0.43;
       const stageEnd = width * 0.96;
       const stageW = stageEnd - stageStart;
 
@@ -479,7 +557,7 @@ export default function HoloRunner({ className = "" }) {
       ctx.restore();
 
       // 4. Three cyan human bodies: Squats, Jumping, Push-ups
-      const figScale = width < 700 ? 0.72 : width < 1100 ? 0.92 : 1.06;
+      const figScale = width < 420 ? 0.5 : width < 700 ? 0.62 : width < 1100 ? 0.92 : 1.06;
       const squatCx = stageStart + stageW * 0.18;
       const jumpCx = stageStart + stageW * 0.49;
       const pushupCx = stageStart + stageW * 0.80;
@@ -490,10 +568,11 @@ export default function HoloRunner({ className = "" }) {
         buildPushupPose(pushupCx, groundY, figScale, t),
       ];
 
-      poses.forEach((pose) => {
+      poses.forEach((pose, pIdx) => {
         const dist = pointer.active ? Math.hypot(pointer.x - pose.cx, pointer.y - pose.cy) : 9999;
         const near = dist < 120;
         renderHumanBody(pose, figScale, groundY, near);
+        drawMarkers(pose, figScale, t, pIdx, width >= 680);
 
         if (near) {
           if (!reduced && Math.random() < 0.35) {

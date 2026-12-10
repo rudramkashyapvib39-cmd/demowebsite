@@ -1,27 +1,27 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { navLinks } from "../../lib/navLinks";
 import styles from "./Navbar.module.css";
 
+// All tabs are always visible: full row on desktop, a swipeable tab strip on phones.
+// Dropdown tabs open a menu on hover (desktop) or tap (phone).
 export default function Navbar() {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const [openDd, setOpenDd] = useState(null);
+  useEffect(() => { setOpenDd(null); }, [path]);
+  const sub = navLinks.find((l) => l.children && l.label === openDd);
+
   return (
     <header className={styles.bar}>
-      {/* Reserved space on the top-left for the Motion Lab logo.
-          To add your logo, place it at public/images/logo.png and render:
+      {/* Reserved space for the Motion Lab logo: place it at public/images/logo.png and render
           <img src="/images/logo.png" alt="Motion Lab VIT Chennai" className={styles.logoImg} /> */}
-      <Link href="/" className={styles.brand} aria-label="Motion Lab VIT Chennai home" onClick={close}>
+      <Link href="/" className={styles.brand} aria-label="Motion Lab VIT Chennai home">
         <span className={styles.logoSpace} aria-hidden="true" />
       </Link>
-      <button className={styles.burger} onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>
-        {open ? <X /> : <Menu />}
-      </button>
-      <nav className={`${styles.nav} ${open ? styles.show : ""}`} aria-label="Main">
+      <nav className={styles.nav} aria-label="Main">
         {navLinks.map((l) =>
           l.children ? (
             <div key={l.label} className={styles.dd}>
@@ -29,12 +29,14 @@ export default function Navbar() {
                 type="button"
                 className={`${styles.ddBtn} ${l.children.some((c) => path === c.href) ? styles.active : ""}`}
                 aria-haspopup="true"
+                aria-expanded={openDd === l.label}
+                onClick={() => setOpenDd(openDd === l.label ? null : l.label)}
               >
                 {l.label} <ChevronDown size={15} className={styles.chev} />
               </button>
               <div className={styles.menu}>
                 {l.children.map((c) => (
-                  <Link key={c.href} href={c.href} onClick={close} className={path === c.href ? styles.active : ""}>
+                  <Link key={c.href} href={c.href} className={path === c.href ? styles.active : ""}>
                     <span>{c.label}</span>
                     <ArrowUpRight size={14} className={styles.ddArrow} />
                   </Link>
@@ -42,11 +44,18 @@ export default function Navbar() {
               </div>
             </div>
           ) : (
-            <Link key={l.href} href={l.href} onClick={close} className={path === l.href ? styles.active : ""}>{l.label}</Link>
+            <Link key={l.href} href={l.href} className={path === l.href ? styles.active : ""}>{l.label}</Link>
           )
         )}
-        <Link href="/contact" className={styles.cta} onClick={close}>Contact</Link>
+        <Link href="/contact" className={styles.cta}>Contact</Link>
       </nav>
+      {sub && (
+        <div className={styles.sub} role="menu">
+          {sub.children.map((c) => (
+            <Link key={c.href} href={c.href} className={path === c.href ? styles.active : ""}>{c.label}</Link>
+          ))}
+        </div>
+      )}
     </header>
   );
 }

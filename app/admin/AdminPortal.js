@@ -210,7 +210,7 @@ export default function AdminPortal() {
           <h2><ShieldAlert size={20} style={{ verticalAlign: "text-bottom" }} /> Administrator Access Required</h2>
           <p>{err}</p>
           <p className={styles.muted}>
-            Sign in with an administrator Gmail listed in <code>ADMIN_EMAILS</code> inside <code>.env.local</code> (or assigned the <code>admin</code> role in SQL).
+            Sign in with an administrator Gmail listed in <code>rudram@gmail.com</code> inside <code>.env.local</code> (or assigned the <code>admin</code> role in SQL).
           </p>
           <Link href="/login?next=/admin" className={styles.btn}>Go to Login Portal</Link>
         </div>

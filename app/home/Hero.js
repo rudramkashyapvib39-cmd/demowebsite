@@ -10,7 +10,9 @@ export default function Hero() {
       {/* Put your lab photo at public/images/hero-lab.jpg */}
       <div className={styles.photo} aria-hidden="true" />
       <div className={styles.veil} aria-hidden="true" />
-      <HoloRunner className={styles.holo} />
+      <div className={styles.stage}>
+        <HoloRunner className={styles.holo} />
+      </div>
       <div className={styles.copy}>
         <h1 className={styles.title}>Motion Lab<br />VIT Chennai</h1>
         <p className={styles.tag}>Analyzing Movement.<br />Advancing Science.</p>
