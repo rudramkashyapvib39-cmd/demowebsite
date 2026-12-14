@@ -7,9 +7,9 @@ export default function AdminPage() {
   return (
     <>
       <PageHero
-        title="Administrator Portal"
-        tag="Protected laboratory operations."
-        desc="Review registrations, approve or reschedule appointment requests, and monitor security audit logs."
+        title="Admin Portal"
+        tag="Services, slots, approvals and data."
+        desc="Log in with your admin ID and password to manage services, slots and registrations, and to view stored data."
       />
       <AdminPortal />
     </>

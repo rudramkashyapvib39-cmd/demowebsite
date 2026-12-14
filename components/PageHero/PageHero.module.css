@@ -1,10 +1,10 @@
-.hero{position:relative;overflow:hidden;padding:150px 6vw 70px;background:linear-gradient(135deg,#f1efff,#dcdbfb 60%,#c7c8f3)}
+.hero{position:relative;overflow:hidden;padding:150px 6vw 70px;background:linear-gradient(135deg,#eef3fa,#d3dff0 60%,#c0cde4)}
 .copy{position:relative;z-index:1;max-width:620px;animation:rise .8s ease both}
-.copy h1{font-size:clamp(34px,5vw,56px);color:#13134f;margin:0 0 12px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
-.tag{font-size:clamp(18px,2vw,26px);font-weight:700;color:#3a34b0;margin:0 0 12px}
-.desc{font-size:17px;max-width:520px;margin:0;color:#26265e}
+.copy h1{font-size:clamp(34px,5vw,56px);color:#001a38;margin:0 0 12px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.tag{font-size:clamp(18px,2vw,26px);font-weight:700;color:#002147;margin:0 0 12px}
+.desc{font-size:17px;max-width:520px;margin:0;color:#1c2e4a}
 .orb{position:absolute;right:-60px;top:40px;width:420px;height:420px;pointer-events:none}
-.orb i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(74,58,184,.25);animation:ring 7s ease-out infinite}
+.orb i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(10,58,115,.25);animation:ring 7s ease-out infinite}
 .orb i:nth-child(2){animation-delay:2.3s}.orb i:nth-child(3){animation-delay:4.6s}
 @keyframes ring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.15);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}

@@ -14,8 +14,8 @@ export default function Hero() {
         <HoloRunner className={styles.holo} />
       </div>
       <div className={styles.copy}>
-        <h1 className={styles.title}>Motion Lab<br />VIT Chennai</h1>
-        <p className={styles.tag}>Analyzing Movement.<br />Advancing Science.</p>
+        <h1 className={styles.title}><span className={styles.vit}>VIT</span> <span className={styles.motion}>Motion</span><span className={styles.crimson}>X</span></h1>
+        <p className={styles.tag}>Center for Human Movement Analytics (CeHMA)<br />VIT Chennai</p>
         <p className={styles.desc}>A premier research laboratory in biomechanics, motion analysis and human performance.</p>
         <Link href="/equipment" className={styles.btn}>Explore More <ArrowRight size={18} /></Link>
       </div>

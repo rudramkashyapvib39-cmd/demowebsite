@@ -11,7 +11,7 @@ export default function SuccessCard() {
         <h2>Your application number</h2>
         <div className={styles.big}>{app || "Not available"}</div>
         <p>Save this number. You need it to track your visit and entry status.</p>
-        <Link href="/registration/existing" className={styles.btn}>Track my application</Link>
+        <Link href="/registration" className={styles.btn}>View my registrations</Link>
       </div>
     </div>
   );

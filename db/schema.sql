@@ -115,3 +115,28 @@ INSERT INTO services (slug, name, description, duration, photo, preparation, fee
   ('ergonomic-consultation', 'Posture & Ergonomic Consultation', 'Targeted spinal posture, lifting mechanics, and workstation ergonomics evaluation designed for students, researchers, and industry professionals.', '30 mins', '/images/services/ergonomics.jpg', 'Optional: bring photos or measurements of your daily workstation setup.', 50000),
   ('academic-collaboration', 'Academic Research & Lab Visit', 'Guided laboratory demonstration and faculty consultation for approved academic collaborations, student project reviews, and institutional visits at VIT Chennai.', '45 mins', '/images/services/gait-analysis.jpg', 'Requires prior approval and valid institutional ID card at check-in.', 0)
 ON CONFLICT (slug) DO NOTHING;
+
+-- Phone/email OTPs (member login by phone, email verification)
+CREATE TABLE IF NOT EXISTS auth_otps (
+  id SERIAL PRIMARY KEY,
+  channel TEXT NOT NULL,
+  target TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  otp_hash TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_auth_otps_target ON auth_otps(channel, target, purpose);
+
+-- Visit slots managed by the admin
+CREATE TABLE IF NOT EXISTS slots (
+  id SERIAL PRIMARY KEY,
+  service_id INTEGER,
+  slot_date TEXT NOT NULL,
+  start_time TEXT NOT NULL,
+  end_time TEXT NOT NULL,
+  capacity INTEGER NOT NULL DEFAULT 4 CHECK (capacity >= 0),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -111,3 +111,28 @@ INSERT OR IGNORE INTO services (id, slug, name, description, duration, photo, pr
   (3, 'force-plate-balance', 'Force Plate & Balance Testing', 'High-frequency ground reaction force (GRF), center-of-pressure sway, postural stability, and bilateral weight-distribution assessment on precision triaxial force plates.', '45 mins', '/images/services/force-plate.jpg', 'No special gear required; testing is performed barefoot and/or in trainers.', 100000, 1),
   (4, 'ergonomic-consultation', 'Posture & Ergonomic Consultation', 'Targeted spinal posture, lifting mechanics, and workstation ergonomics evaluation designed for students, researchers, and industry professionals.', '30 mins', '/images/services/ergonomics.jpg', 'Optional: bring photos or measurements of your daily workstation setup.', 50000, 1),
   (5, 'academic-collaboration', 'Academic Research & Lab Visit', 'Guided laboratory demonstration and faculty consultation for approved academic collaborations, student project reviews, and institutional visits at VIT Chennai.', '45 mins', '/images/services/gait-analysis.jpg', 'Requires prior approval and valid institutional ID card at check-in.', 0, 1);
+
+-- Phone/email OTPs (member login by phone, email verification)
+CREATE TABLE IF NOT EXISTS auth_otps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  target TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  otp_hash TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_auth_otps_target ON auth_otps(channel, target, purpose);
+
+-- Visit slots managed by the admin
+CREATE TABLE IF NOT EXISTS slots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  service_id INTEGER,
+  slot_date TEXT NOT NULL,
+  start_time TEXT NOT NULL,
+  end_time TEXT NOT NULL,
+  capacity INTEGER NOT NULL DEFAULT 4 CHECK (capacity >= 0),
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

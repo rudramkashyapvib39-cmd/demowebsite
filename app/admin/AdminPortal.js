@@ -1,489 +1,234 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  ShieldAlert,
-  Check,
-  X,
-  CalendarClock,
-  FileDown,
-  Database,
-  Download,
-  UserCheck,
-  CheckCheck,
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { LogOut, Lock } from "lucide-react";
 import styles from "./admin.module.css";
 
-function fmtDate(iso) {
-  if (!iso) return "-";
-  try {
-    return new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
-  } catch {
-    return iso;
-  }
+const TABS = ["Registrations", "Services", "Slots", "Database", "Users", "Audit"];
+const APPT = [["awaiting_review", "Awaiting review"], ["approved", "Approved"], ["alternative_offered", "Offer new slot"], ["rejected", "Rejected"], ["checked_in", "Checked in"], ["completed", "Completed"]];
+const inr = (p) => (p ? `₹${(p / 100).toLocaleString("en-IN")}` : "Free");
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Request failed.");
+  return d;
 }
 
-function fmtInr(paise) {
-  if (!paise) return "Free";
-  return `₹${(paise / 100).toLocaleString("en-IN")}`;
+function Login({ onDone }) {
+  const [id, setId] = useState("");
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e) {
+    e.preventDefault(); setErr(""); setBusy(true);
+    try { await post("/api/admin/login", { id, password: pw }); onDone(); }
+    catch (x) { setErr(x.message); setBusy(false); }
+  }
+  return (
+    <form className={`${styles.card} ${styles.login}`} onSubmit={submit}>
+      <h2><Lock size={20} /> Admin login</h2>
+      <label htmlFor="aid">Admin ID</label>
+      <input id="aid" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" required />
+      <label htmlFor="apw">Password</label>
+      <input id="apw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required />
+      {err && <p className={styles.err} role="alert">{err}</p>}
+      <button className={styles.btn} disabled={busy}>{busy ? "Checking…" : "Log in"}</button>
+    </form>
+  );
+}
+
+function RegRow({ r, slots, act }) {
+  const [st, setSt] = useState(r.appointment_status);
+  const [visit, setVisit] = useState(r.visit_date || r.slot_label || "");
+  const [note, setNote] = useState(r.admin_note || "");
+  const labels = [...new Set([r.slot_label, r.visit_date, ...slots.filter((s) => s.active).map((s) => s.label)].filter(Boolean))];
+  return (
+    <li className={styles.item}>
+      <div className={styles.row}><b>{r.application_no}</b><span className={styles.pill}>{r.payment_status}</span></div>
+      <p>{r.name} · +91 {r.phone} · {r.email}</p>
+      <p>{r.service_name} · {inr(r.amount_paise)} · requested: {r.slot_label || "-"}</p>
+      <div className={styles.grid3}>
+        <select value={st} onChange={(e) => setSt(e.target.value)} aria-label="Status">{APPT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        <select value={visit} onChange={(e) => setVisit(e.target.value)} aria-label="Confirmed slot"><option value="">No slot</option>{labels.map((l) => <option key={l} value={l}>{l}</option>)}</select>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note to applicant" aria-label="Note" />
+      </div>
+      <button className={styles.small} onClick={() => act({ action: "decision", appNo: r.application_no, appointmentStatus: st, visitDate: visit, adminNote: note }, "Saved")}>Save decision</button>
+    </li>
+  );
+}
+
+function ServiceRow({ s, act }) {
+  const [f, setF] = useState({ id: s?.id, name: s?.name || "", fee: s ? s.fee_paise / 100 : 0, duration: s?.duration || "45 mins", description: s?.description || "", preparation: s?.preparation || "", active: s ? Boolean(Number(s.active)) : true });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  return (
+    <li className={styles.item}>
+      <div className={styles.grid3}>
+        <input value={f.name} onChange={set("name")} placeholder="Service name" aria-label="Name" />
+        <input type="number" min="0" value={f.fee} onChange={set("fee")} placeholder="Fee (₹)" aria-label="Fee in rupees" />
+        <input value={f.duration} onChange={set("duration")} placeholder="Duration" aria-label="Duration" />
+      </div>
+      <textarea rows={2} value={f.description} onChange={set("description")} placeholder="Description" aria-label="Description" />
+      <input value={f.preparation} onChange={set("preparation")} placeholder="Preparation instructions" aria-label="Preparation" />
+      <div className={styles.row}>
+        <label className={styles.chk}><input type="checkbox" checked={f.active} onChange={set("active")} /> Active</label>
+        <button className={styles.small} onClick={() => act({ action: "service_save", service: f }, s ? "Service saved" : "Service added").then(() => !s && setF({ ...f, id: undefined, name: "", fee: 0, description: "", preparation: "" }))}>{s ? "Save" : "Add service"}</button>
+      </div>
+    </li>
+  );
+}
+
+function SlotRow({ s, serviceId, act }) {
+  const [f, setF] = useState({ id: s?.id, service_id: s?.service_id || serviceId, slot_date: s?.slot_date || "", start_time: s?.start_time || "10:00", end_time: s?.end_time || "11:00", capacity: s?.capacity ?? 4, active: s ? s.active : true });
+  const [open, setOpen] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  return (
+    <li className={styles.item}>
+      <div className={styles.grid4}>
+        <div><label>Date</label><input type="date" value={f.slot_date} onChange={set("slot_date")} aria-label="Date" /></div>
+        <div><label>Start time</label><input type="time" value={f.start_time} onChange={set("start_time")} aria-label="Start time" /></div>
+        <div><label>End time</label><input type="time" value={f.end_time} onChange={set("end_time")} aria-label="End time" /></div>
+        <div><label>No. of slots</label><input type="number" min="0" value={f.capacity} onChange={set("capacity")} aria-label="Number of slots" /></div>
+      </div>
+      <div className={styles.row}>
+        <label className={styles.chk}><input type="checkbox" checked={f.active} onChange={set("active")} /> Open for booking</label>
+        <span>
+          <button className={styles.small} onClick={() => act({ action: "slot_save", slot: f }, s ? "Slot saved" : "Slot added")}>{s ? "Save" : "Add slot"}</button>
+          {s && <button className={`${styles.small} ${styles.danger}`} onClick={() => act({ action: "slot_delete", id: s.id }, s.booked ? "Slot closed (has bookings)" : "Slot deleted")}>Remove</button>}
+        </span>
+      </div>
+      {s && (
+        <div>
+          <button type="button" className={styles.link} onClick={() => setOpen(!open)} aria-expanded={open}>
+            {s.booked} of {s.capacity} booked · {s.remaining} left {open ? "▲" : "▼"}
+          </button>
+          {open && (s.bookings.length ? (
+            <div className={styles.scroll}><table><thead><tr><th>Application</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead>
+              <tbody>{s.bookings.map((b) => <tr key={b.id}><td>{b.application_no}</td><td>{b.name}</td><td>+91 {b.phone}</td><td>{b.status}</td></tr>)}</tbody></table></div>
+          ) : <p className={styles.muted}>No bookings yet.</p>)}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function SlotsTab({ services, slots, act }) {
+  const [sid, setSid] = useState(services[0]?.id ? String(services[0].id) : "");
+  const mine = slots.filter((s) => String(s.service_id) === sid);
+  const legacy = slots.filter((s) => !s.service_id);
+  const svc = services.find((x) => String(x.id) === sid);
+  const total = mine.reduce((n, s) => n + s.capacity, 0), booked = mine.reduce((n, s) => n + s.booked, 0);
+  return (
+    <ul className={styles.list}>
+      <li>
+        <label htmlFor="svcpick">Service</label>
+        <select id="svcpick" value={sid} onChange={(e) => setSid(e.target.value)}>
+          {services.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+      </li>
+      {svc && <>
+        <p className={styles.muted}>{svc.name}: {mine.length} slot{mine.length === 1 ? "" : "s"} · {booked} of {total} places booked</p>
+        <h3>Add a slot for {svc.name}</h3>
+        <SlotRow key={`new-${sid}`} serviceId={Number(sid)} act={act} />
+        <h3>Slots for {svc.name}</h3>
+        {!mine.length && <li className={styles.muted}>No slots added for this service yet.</li>}
+        {mine.map((s) => <SlotRow key={`${s.id}-${s.capacity}-${s.active}-${s.slot_date}-${s.start_time}-${s.booked}`} s={s} serviceId={Number(sid)} act={act} />)}
+      </>}
+      {legacy.length > 0 && <>
+        <h3>Older slots (no service assigned)</h3>
+        <p className={styles.muted}>Pick the service above, then press Save on a slot to assign it to that service.</p>
+        {legacy.map((s) => <SlotRow key={`${s.id}-${s.capacity}-${s.active}-${s.slot_date}-${s.booked}`} s={s} serviceId={Number(sid)} act={act} />)}
+      </>}
+    </ul>
+  );
+}
+
+function DbViewer({ tables }) {
+  const [name, setName] = useState("");
+  const [rows, setRows] = useState([]);
+  const [err, setErr] = useState("");
+  async function open(t) {
+    setName(t); setErr("");
+    const d = await fetch(`/api/admin?table=${t}`).then((r) => r.json());
+    if (d.error) { setErr(d.error); setRows([]); } else setRows(d.rows);
+  }
+  const cols = rows[0] ? Object.keys(rows[0]) : [];
+  return (
+    <div>
+      <p className={styles.muted}>Read-only view of the stored data (latest 200 rows per table). Password hashes are hidden.</p>
+      <div className={styles.chips}>{tables.map((t) => <button key={t.name} className={name === t.name ? styles.chipOn : styles.chip} onClick={() => open(t.name)}>{t.name} ({t.count})</button>)}</div>
+      {err && <p className={styles.err}>{err}</p>}
+      {name && !rows.length && !err && <p className={styles.muted}>No rows in {name}.</p>}
+      {rows.length > 0 && (
+        <div className={styles.scroll}><table><thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c}>{String(r[c] ?? "")}</td>)}</tr>)}</tbody></table></div>
+      )}
+    </div>
+  );
 }
 
 export default function AdminPortal() {
+  const [view, setView] = useState("loading");
   const [data, setData] = useState(null);
-  const [err, setErr] = useState("");
-  const [tab, setTab] = useState("registrations"); // registrations | services | users | audit
-  const [filterStatus, setFilterStatus] = useState("all");
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("Registrations");
+  const [msg, setMsg] = useState("");
 
-  const [busyId, setBusyId] = useState("");
-  const [visitInputs, setVisitInputs] = useState({});
-  const [noteInputs, setNoteInputs] = useState({});
-  const [svcFeeInputs, setSvcFeeInputs] = useState({});
-  const [svcDescInputs, setSvcDescInputs] = useState({});
-
-  async function load() {
-    setErr("");
-    try {
-      const r = await fetch("/api/admin");
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Access denied.");
-      setData(d);
-    } catch (x) {
-      setErr(x.message);
-    }
-  }
-
-  useEffect(() => {
-    load();
+  const load = useCallback(async () => {
+    const r = await fetch("/api/admin", { cache: "no-store" });
+    if (r.status === 401 || r.status === 403) return setView("login");
+    setData(await r.json()); setView("ok");
   }, []);
+  useEffect(() => { load(); }, [load]);
 
-  async function decide(appNo, appointmentStatus) {
-    setBusyId(appNo);
-    try {
-      const reg = data.registrations.find((r) => r.application_no === appNo);
-      const visitDate = visitInputs[appNo] ?? reg?.visit_date ?? reg?.preferred_slot_1 ?? "";
-      const adminNote = noteInputs[appNo] ?? reg?.admin_note ?? "";
-      const r = await fetch("/api/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "appointment",
-          appNo,
-          appointmentStatus,
-          visitDate,
-          adminNote,
-        }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Failed to update appointment.");
-      await load();
-    } catch (x) {
-      setErr(x.message);
-    } finally {
-      setBusyId("");
-    }
+  async function act(body, ok) {
+    try { await post("/api/admin", body); setMsg(ok); await load(); }
+    catch (e) { setMsg(`Error: ${e.message}`); }
   }
+  async function logout() { await fetch("/api/auth/logout", { method: "POST" }); setView("login"); setData(null); }
 
-  async function saveService(svc) {
-    setBusyId(`svc_${svc.id}`);
-    try {
-      const feeInr = Number(svcFeeInputs[svc.id] ?? svc.fee_paise / 100);
-      const description = svcDescInputs[svc.id] ?? svc.description;
-      const r = await fetch("/api/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "service", id: svc.id, fee_inr: feeInr, description }),
-      });
-      if (!r.ok) throw new Error("Could not update service.");
-      await load();
-    } catch (x) {
-      setErr(x.message);
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  async function toggleServiceActive(svc) {
-    setBusyId(`svc_${svc.id}`);
-    try {
-      await fetch("/api/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "service", id: svc.id, active: !svc.active }),
-      });
-      await load();
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  async function updateUser(u, patch) {
-    setBusyId(`usr_${u.id}`);
-    try {
-      const r = await fetch("/api/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "user", userId: u.id, ...patch }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Failed to update user.");
-      await load();
-    } catch (x) {
-      alert(x.message);
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  function exportCsv() {
-    if (!data?.registrations?.length) return;
-    const cols = [
-      "application_no",
-      "name",
-      "email",
-      "phone",
-      "service_name",
-      "amount_inr",
-      "status",
-      "payment_status",
-      "payment_id",
-      "preferred_slot_1",
-      "preferred_slot_2",
-      "appointment_status",
-      "visit_date",
-      "approved_by",
-      "approved_at",
-      "admin_note",
-    ];
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const rows = data.registrations.map((r) =>
-      [
-        r.application_no,
-        r.name,
-        r.email,
-        r.phone,
-        r.service_name,
-        (r.amount_paise / 100).toFixed(2),
-        r.status,
-        r.payment_status,
-        r.payment_id,
-        r.preferred_slot_1,
-        r.preferred_slot_2,
-        r.appointment_status,
-        r.visit_date,
-        r.approved_by,
-        r.approved_at,
-        r.admin_note,
-      ]
-        .map(esc)
-        .join(",")
-    );
-    const csv = [cols.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `motionx-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const filteredRegs = useMemo(() => {
-    if (!data?.registrations) return [];
-    const q = search.trim().toLowerCase();
-    return data.registrations.filter((r) => {
-      if (filterStatus !== "all" && r.appointment_status !== filterStatus) return false;
-      if (!q) return true;
-      return (
-        r.application_no.toLowerCase().includes(q) ||
-        r.name.toLowerCase().includes(q) ||
-        r.email.toLowerCase().includes(q) ||
-        r.service_name.toLowerCase().includes(q)
-      );
-    });
-  }, [data, filterStatus, search]);
-
-  if (err) {
-    return (
-      <div className={styles.wrap}>
-        <div className={styles.panel}>
-          <h2><ShieldAlert size={20} style={{ verticalAlign: "text-bottom" }} /> Administrator Access Required</h2>
-          <p>{err}</p>
-          <p className={styles.muted}>
-            Sign in with an administrator Gmail listed in <code>rudram@gmail.com</code> inside <code>.env.local</code> (or assigned the <code>admin</code> role in SQL).
-          </p>
-          <Link href="/login?next=/admin" className={styles.btn}>Go to Login Portal</Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (!data) {
-    return <div className={styles.wrap}><div className={styles.panel}><p>Loading administrator workspace…</p></div></div>;
-  }
-
-  const confirmedRegs = data.registrations.filter((r) => r.status === "confirmed" || r.status === "completed");
-  const totalRevenuePaise = data.registrations
-    .filter((r) => r.payment_status === "paid")
-    .reduce((acc, r) => acc + (r.amount_paise || 0), 0);
-  const pendingReview = data.registrations.filter((r) => r.appointment_status === "awaiting_review").length;
-  const approvedCount = data.registrations.filter((r) => r.appointment_status === "approved").length;
+  if (view === "loading") return <div className={styles.page}><p className={styles.muted}>Loading…</p></div>;
+  if (view === "login") return <div className={styles.page}><Login onDone={load} /></div>;
 
   return (
-    <div className={styles.wrap}>
-      <div className={styles.dbBar}>
-        <span><Database size={15} /> Active Database: <b>{data.dbEngine}</b></span>
-        <button type="button" className={styles.exportBtn} onClick={exportCsv}>
-          <Download size={14} /> Export CSV Report
-        </button>
+    <div className={styles.page}>
+      <div className={styles.top}>
+        <span><b>{data.admin.id}</b> · {data.dbEngine}</span>
+        <button className={styles.ghost} onClick={logout}><LogOut size={15} /> Log out</button>
       </div>
-
-      <div className={styles.stats}>
-        <div className={styles.stat}><span>Total Registrations</span><b>{data.registrations.length}</b></div>
-        <div className={styles.stat}><span>Confirmed / Completed</span><b>{confirmedRegs.length}</b></div>
-        <div className={styles.stat}><span>Verified Revenue</span><b>{fmtInr(totalRevenuePaise)}</b></div>
-        <div className={styles.stat}><span>Awaiting Approval</span><b>{pendingReview}</b></div>
-        <div className={styles.stat}><span>Approved Slots</span><b>{approvedCount}</b></div>
-        <div className={styles.stat}><span>Registered Users</span><b>{data.users?.length || 0}</b></div>
-      </div>
-
       <div className={styles.tabs} role="tablist">
-        <button type="button" className={tab === "registrations" ? styles.activeTab : ""} onClick={() => setTab("registrations")}>
-          Registrations &amp; Approvals ({data.registrations.length})
-        </button>
-        <button type="button" className={tab === "services" ? styles.activeTab : ""} onClick={() => setTab("services")}>
-          Services &amp; Pricing ({data.services.length})
-        </button>
-        <button type="button" className={tab === "users" ? styles.activeTab : ""} onClick={() => setTab("users")}>
-          Users ({data.users?.length || 0})
-        </button>
-        <button type="button" className={tab === "audit" ? styles.activeTab : ""} onClick={() => setTab("audit")}>
-          Audit Logs ({data.auditLogs.length})
-        </button>
+        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? styles.tabOn : ""} onClick={() => { setTab(t); setMsg(""); }}>{t}</button>)}
       </div>
+      {msg && <p className={msg.startsWith("Error") ? styles.err : styles.okMsg} role="status">{msg}</p>}
 
-      {tab === "registrations" && (
-        <section className={styles.panel}>
-          <div className={styles.filterBar}>
-            <h2>Approval Details &amp; Registration Queue</h2>
-            <div className={styles.filterControls}>
-              <input
-                type="search"
-                placeholder="Search ID, name, Gmail, service…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-                <option value="all">All Approval States</option>
-                <option value="awaiting_review">Awaiting Review</option>
-                <option value="approved">Approved</option>
-                <option value="alternative_offered">Alternative Offered</option>
-                <option value="rejected">Rejected</option>
-                <option value="checked_in">Checked In</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
-          </div>
-
-          {!filteredRegs.length ? (
-            <p className={styles.muted}>No matching registrations found.</p>
-          ) : (
-            <div className={styles.list}>
-              {filteredRegs.map((reg) => (
-                <article key={reg.application_no} className={styles.item}>
-                  <div className={styles.detailsCol}>
-                    <div className={styles.itemHeader}>
-                      <strong>{reg.application_no}</strong>
-                      <span className={`${styles.badge} ${styles[`st_${reg.appointment_status}`] || ""}`}>
-                        {reg.appointment_status.replace(/_/g, " ")}
-                      </span>
-                      <span className={styles.badgeSoft}>Reg: {reg.status}</span>
-                    </div>
-
-                    <p className={styles.primaryLine}>
-                      <b>{reg.name}</b> · {reg.email} · {reg.phone}
-                    </p>
-                    <p className={styles.muted}>Address: {reg.address}</p>
-
-                    <div className={styles.detailGrid}>
-                      <div>
-                        <span className={styles.lbl}>Service &amp; Charges</span>
-                        <p>{reg.service_name} (<b>{fmtInr(reg.amount_paise)}</b>)</p>
-                      </div>
-                      <div>
-                        <span className={styles.lbl}>Payment Verification</span>
-                        <p>
-                          Status: <b>{String(reg.payment_status || "pending").toUpperCase()}</b>
-                          {reg.payment_id ? ` · Ref: ${reg.payment_id}` : ""}
-                        </p>
-                      </div>
-                      <div>
-                        <span className={styles.lbl}>Preferred Appointment Slots</span>
-                        <p>
-                          1: {reg.preferred_slot_1}
-                          {reg.preferred_slot_2 ? ` | 2: ${reg.preferred_slot_2}` : ""}
-                        </p>
-                      </div>
-                      <div>
-                        <span className={styles.lbl}>Approval Record</span>
-                        <p>
-                          {reg.approved_by ? (
-                            <>
-                              By <b>{reg.approved_by}</b> ({fmtDate(reg.approved_at)}) · Confirmed: <b>{reg.visit_date || "-"}</b>
-                            </>
-                          ) : (
-                            "Not yet reviewed by an administrator"
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className={styles.muted}>
-                      Submitted: {fmtDate(reg.created_at)} · Terms: {reg.terms_version} ({fmtDate(reg.terms_accepted_at)})
-                    </p>
-                  </div>
-
-                  <div className={styles.controls}>
-                    <label className={styles.ctrlLbl}>Confirmed Visit Date / Slot</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 2026-12-15 10:00 AM - 11:00 AM"
-                      value={visitInputs[reg.application_no] ?? reg.visit_date ?? reg.preferred_slot_1 ?? ""}
-                      onChange={(e) => setVisitInputs({ ...visitInputs, [reg.application_no]: e.target.value })}
-                    />
-                    <label className={styles.ctrlLbl}>Administrator Note / Reason</label>
-                    <input
-                      type="text"
-                      placeholder="Optional approval note or rejection reason"
-                      value={noteInputs[reg.application_no] ?? reg.admin_note ?? ""}
-                      onChange={(e) => setNoteInputs({ ...noteInputs, [reg.application_no]: e.target.value })}
-                    />
-                    <div className={styles.btnGroup}>
-                      <button type="button" disabled={busyId === reg.application_no} onClick={() => decide(reg.application_no, "approved")}>
-                        <Check size={14} /> Approve
-                      </button>
-                      <button type="button" className={styles.altBtn} disabled={busyId === reg.application_no} onClick={() => decide(reg.application_no, "alternative_offered")}>
-                        <CalendarClock size={14} /> Propose Alt
-                      </button>
-                      <button type="button" className={styles.danger} disabled={busyId === reg.application_no} onClick={() => decide(reg.application_no, "rejected")}>
-                        <X size={14} /> Reject
-                      </button>
-                      <button type="button" className={styles.ghostAction} disabled={busyId === reg.application_no} onClick={() => decide(reg.application_no, "checked_in")}>
-                        <UserCheck size={14} /> Check In
-                      </button>
-                      <button type="button" className={styles.ghostAction} disabled={busyId === reg.application_no} onClick={() => decide(reg.application_no, "completed")}>
-                        <CheckCheck size={14} /> Complete
-                      </button>
-                      {(reg.status === "confirmed" || reg.status === "completed") && (
-                        <a href={`/api/documents/${encodeURIComponent(reg.application_no)}`} className={styles.pdfBtn}>
-                          <FileDown size={14} /> PDF
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+      {tab === "Registrations" && (
+        <ul className={styles.list}>
+          {!data.registrations.length && <li className={styles.muted}>No registrations yet.</li>}
+          {data.registrations.map((r) => <RegRow key={`${r.id}-${r.appointment_status}-${r.visit_date}`} r={r} slots={data.slots} act={act} />)}
+        </ul>
       )}
-
-      {tab === "services" && (
-        <section className={styles.panel}>
-          <h2>Service Catalogue &amp; Server Pricing</h2>
-          <p className={styles.muted}>Changes update the database immediately; existing historical orders retain their price snapshot.</p>
-          <div className={styles.list} style={{ marginTop: 14 }}>
-            {data.services.map((svc) => (
-              <div key={svc.id} className={styles.svcRow}>
-                <div>
-                  <strong>{svc.name}</strong> ({svc.active ? "Active" : "Inactive"})
-                  <textarea
-                    rows={2}
-                    value={svcDescInputs[svc.id] ?? svc.description}
-                    onChange={(e) => setSvcDescInputs({ ...svcDescInputs, [svc.id]: e.target.value })}
-                  />
-                </div>
-                <div className={styles.svcRight}>
-                  <label className={styles.ctrlLbl}>Price (INR)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={svcFeeInputs[svc.id] ?? svc.fee_paise / 100}
-                    onChange={(e) => setSvcFeeInputs({ ...svcFeeInputs, [svc.id]: e.target.value })}
-                  />
-                  <div className={styles.btnGroup}>
-                    <button type="button" disabled={busyId === `svc_${svc.id}`} onClick={() => saveService(svc)}>
-                      Save Changes
-                    </button>
-                    <button type="button" className={styles.ghostAction} disabled={busyId === `svc_${svc.id}`} onClick={() => toggleServiceActive(svc)}>
-                      {svc.active ? "Deactivate" : "Activate"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      {tab === "Services" && (
+        <ul className={styles.list}>
+          <h3>Add a service</h3><ServiceRow key="new" act={act} />
+          <h3>Existing services</h3>
+          {data.services.map((s) => <ServiceRow key={`${s.id}-${s.fee_paise}-${s.name}`} s={s} act={act} />)}
+        </ul>
       )}
-
-      {tab === "users" && (
-        <section className={styles.panel}>
-          <h2>Registered Accounts</h2>
-          {!data.users?.length ? (
-            <p className={styles.muted}>No users registered yet.</p>
-          ) : (
-            <div className={styles.audit}>
-              {data.users.map((u) => (
-                <div key={u.id} className={styles.auditRow}>
-                  <div>
-                    <b>{u.name}</b> ({u.email}) · Role: <b>{u.role}</b> · Status: <b>{u.is_active ? "Active" : "Disabled"}</b>
-                    <span className={styles.muted} style={{ display: "block" }}>Created: {fmtDate(u.created_at)}</span>
-                  </div>
-                  <div className={styles.btnGroup}>
-                    <button
-                      type="button"
-                      className={styles.ghostAction}
-                      disabled={busyId === `usr_${u.id}`}
-                      onClick={() => updateUser(u, { role: u.role === "admin" ? "user" : "admin" })}
-                    >
-                      {u.role === "admin" ? "Set User" : "Make Admin"}
-                    </button>
-                    <button
-                      type="button"
-                      className={u.is_active ? styles.danger : ""}
-                      disabled={busyId === `usr_${u.id}`}
-                      onClick={() => updateUser(u, { isActive: !u.is_active })}
-                    >
-                      {u.is_active ? "Disable" : "Enable"}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+      {tab === "Slots" && (
+        <SlotsTab services={data.services} slots={data.slots} act={act} />
       )}
-
-      {tab === "audit" && (
-        <section className={styles.panel}>
-          <h2>Security &amp; Administrative Audit Logs</h2>
-          {!data.auditLogs.length ? (
-            <p className={styles.muted}>No audit events logged yet.</p>
-          ) : (
-            <div className={styles.audit}>
-              {data.auditLogs.map((a) => (
-                <div key={a.id} className={styles.auditRow}>
-                  <span>
-                    <b>{a.action}</b> · {a.actor_email} → {a.target}
-                  </span>
-                  <span className={styles.muted}>
-                    {a.details} · {fmtDate(a.created_at)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+      {tab === "Database" && <DbViewer tables={data.tables} />}
+      {tab === "Users" && (
+        <ul className={styles.list}>
+          {data.users.map((u) => (
+            <li key={u.id} className={styles.item}>
+              <div className={styles.row}><span><b>{u.role === "admin" ? u.email : `+91 ${u.phone}`}</b> · {u.role}{u.role !== "admin" && u.email && !u.email.endsWith("@phone.motionx") ? ` · ${u.email}` : ""}</span>
+                {u.role !== "admin" && <button className={styles.small} onClick={() => act({ action: "user_access", userId: u.id, isActive: !(Number(u.is_active) || u.is_active === true) }, "Updated")}>{(Number(u.is_active) || u.is_active === true) ? "Disable" : "Enable"}</button>}</div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tab === "Audit" && (
+        <div className={styles.scroll}><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+          <tbody>{data.auditLogs.map((a) => <tr key={a.id}><td>{String(a.created_at)}</td><td>{a.actor_email}</td><td>{a.action}</td><td>{a.target}</td><td>{a.details}</td></tr>)}</tbody></table></div>
       )}
     </div>
   );

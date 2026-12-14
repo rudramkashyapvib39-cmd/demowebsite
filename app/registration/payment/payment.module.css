@@ -1,0 +1,27 @@
+.page{max-width:1000px;margin:0 auto;padding:34px 20px 80px;display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.qr,.panel{background:#fff;border:1px solid #d5deee;border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 12px 34px rgba(0,33,71,.09)}
+.qr{text-align:center;position:sticky;top:130px}
+.qr h3{margin:0 0 12px;color:#001a38;display:flex;gap:8px;align-items:center;justify-content:center}
+.qrBox{padding:12px;border-radius:16px;background:#fff;border:1px solid #c3d0e6;display:inline-block}
+.qrBox img{display:block;width:min(220px,60vw);height:auto}
+.amt{font-size:28px;font-weight:800;color:#002147;margin:12px 0 2px}
+.sub{font-size:14px;color:#4a5d7a;margin:6px 0}
+.panel h2{margin:0 0 14px;color:#001a38}
+.sum{padding:14px;border-radius:14px;background:#eef3fa;margin-bottom:16px}.sum p{margin:3px 0;font-size:14px;word-break:break-word}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.methods label{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #c3d0e6;border-radius:14px;cursor:pointer;font-weight:600;transition:.2s}
+.methods label:hover{background:#eef3fa}.methods label.on{border-color:#002147;background:#e8eff8}.methods input{accent-color:#002147}
+.upi{margin-top:14px;padding:14px;border-radius:14px;background:#f4f7fc;border:1px solid #d5deee}
+.tabs{display:inline-flex;border-radius:999px;border:1px solid #c3d0e6;overflow:hidden;background:#fff;margin-bottom:10px}
+.tabs button{border:0;background:none;padding:9px 20px;font:600 14px inherit;font-family:inherit;color:#002147;cursor:pointer}
+.tabs .tabOn{background:#002147;color:#fff}
+.upi label{display:block;font-weight:600;font-size:14px;margin:6px 0}
+.upi input{width:100%;padding:12px 14px;border:1px solid #c3d0e6;border-radius:12px;font:inherit}
+.upi input:focus{outline:none;border-color:#002147;box-shadow:0 0 0 4px rgba(0,33,71,.14)}
+.btn{margin-top:18px;width:100%;background:#002147;color:#fff;border:0;border-radius:999px;padding:15px 22px;font:600 16px inherit;font-family:inherit;cursor:pointer;transition:.25s}
+.btn:hover:not(:disabled){background:#0a3a73;transform:translateY(-2px)}.btn:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid #2f6fbf;outline-offset:3px}
+.err{margin:14px 0 0;padding:11px 14px;border-radius:12px;background:#fdecec;color:#8a1c1c;font-size:14px}
+.demo{margin:14px 0 0;padding:11px 14px;border-radius:12px;background:#fff7e0;color:#5c4400;font-size:13px;line-height:1.5}
+@media(max-width:860px){.page{grid-template-columns:1fr;padding:22px 14px 60px}.qr{position:static}}
+@media(max-width:420px){.methods{grid-template-columns:1fr}}

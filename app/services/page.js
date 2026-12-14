@@ -36,7 +36,7 @@ export default async function ServicesPage() {
                     <p className={styles.desc}>{svc.description}</p>
                   </div>
                   <div className={styles.actions}>
-                    <Link href={`/registration/new?serviceId=${svc.id}`} className={styles.btn}>
+                    <Link href={`/registration`} className={styles.btn}>
                       Register for this service <ArrowRight size={16} />
                     </Link>
                   </div>

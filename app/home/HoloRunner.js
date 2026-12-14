@@ -398,7 +398,8 @@ export default function HoloRunner({ className = "" }) {
       ctx.restore();
     }
 
-    function drawMarkers(pose, scale, t, kind, showTags) {
+    function drawMarkers(pose, scale, t, _idx, showTags) {
+      const kind = pose.label.includes("SQUAT") ? 0 : pose.label.includes("JUMP") ? 1 : pose.label.includes("RUN") ? 3 : 2;
       const f = pose.frontLeg, a = pose.frontArm;
       const pts = [
         [pose.headX, pose.headY, 1], [pose.shX, pose.shY, 1], [pose.hipX, pose.hipY, 1],
@@ -433,7 +434,7 @@ export default function HoloRunner({ className = "" }) {
       const kneeA = jointAngle({ x: pose.hipX, y: pose.hipY }, { x: f.knX, y: f.knY }, { x: f.anX, y: f.anY });
       const hipA = jointAngle({ x: pose.shX, y: pose.shY }, { x: pose.hipX, y: pose.hipY }, { x: f.knX, y: f.knY });
       const elbA = jointAngle({ x: pose.shX, y: pose.shY }, { x: a.elX, y: a.elY }, { x: a.wrX, y: a.wrY });
-      if (kind === 0) {
+      if (kind === 0 || kind === 3) {
         drawTag(f.knX, f.knY, `KNEE ${kneeA}°`, 16, -4, "left");
         drawTag(pose.hipX, pose.hipY, `HIP ${hipA}°`, -16, -4, "right");
       } else if (kind === 1) {
@@ -443,6 +444,56 @@ export default function HoloRunner({ className = "" }) {
         drawTag(a.elX, a.elY, `ELBOW ${elbA}°`, -12, -34, "right");
         drawTag(pose.hipX, pose.hipY, `HIP ${hipA}°`, 8, -40, "left");
       }
+    }
+
+    // 4. RUNNING IN PLACE (side view, treadmill-style running cycle)
+    function buildRunPose(cx, groundY, scale, t) {
+      const ph = t * 7.5;
+      const bob = Math.abs(Math.sin(ph)) * 5 * scale;
+      const hipX = cx - 2 * scale;
+      const hipY = groundY - 90 * scale - bob;
+      const lean = 0.2;
+      const torsoLen = 56 * scale;
+      const shX = hipX + Math.sin(lean) * torsoLen;
+      const shY = hipY - Math.cos(lean) * torsoLen;
+      const headX = shX + Math.sin(lean * 0.6) * 23 * scale;
+      const headY = shY - Math.cos(lean * 0.6) * 23 * scale;
+
+      const leg = (phase) => {
+        const thigh = Math.sin(phase) * 0.95 + 0.1;
+        const flex = 0.15 + (1 - Math.cos(phase + 0.9)) * 0.55;
+        const knX = hipX + Math.sin(thigh) * 43 * scale;
+        const knY = hipY + Math.cos(thigh) * 43 * scale;
+        const low = thigh - flex;
+        const anX = knX + Math.sin(low) * 45 * scale;
+        let anY = knY + Math.cos(low) * 45 * scale;
+        const floorY = groundY - 8 * scale;
+        const planted = anY >= floorY;
+        if (planted) anY = floorY;
+        const toeX = anX + (planted ? 18 : 14) * scale;
+        const toeY = planted ? groundY - 2 * scale : Math.min(groundY - 2 * scale, anY + 8 * scale);
+        return { knX, knY, anX, anY, toeX, toeY };
+      };
+      const arm = (phase) => {
+        const a = -Math.sin(phase) * 0.9;
+        const elX = shX + Math.sin(a) * 28 * scale;
+        const elY = shY + Math.cos(a) * 28 * scale;
+        const fa = a + 1.6;
+        return { elX, elY, wrX: elX + Math.sin(fa) * 26 * scale, wrY: elY + Math.cos(fa) * 26 * scale };
+      };
+
+      return {
+        label: "RUNNING GAIT",
+        cx,
+        cy: hipY - 20 * scale,
+        shadowX: cx,
+        shadowRx: 34,
+        shX, shY, hipX, hipY, headX, headY,
+        frontLeg: leg(ph),
+        backLeg: leg(ph + Math.PI),
+        frontArm: arm(ph),
+        backArm: arm(ph + Math.PI),
+      };
     }
 
     function drawSparkleStar(x, y, size, alpha) {
@@ -557,14 +608,16 @@ export default function HoloRunner({ className = "" }) {
       ctx.restore();
 
       // 4. Three cyan human bodies: Squats, Jumping, Push-ups
-      const figScale = width < 420 ? 0.5 : width < 700 ? 0.62 : width < 1100 ? 0.92 : 1.06;
-      const squatCx = stageStart + stageW * 0.18;
-      const jumpCx = stageStart + stageW * 0.49;
-      const pushupCx = stageStart + stageW * 0.80;
+      const figScale = width < 420 ? 0.46 : width < 700 ? 0.58 : width < 1100 ? 0.84 : 0.98;
+      const squatCx = stageStart + stageW * 0.12;
+      const jumpCx = stageStart + stageW * 0.37;
+      const runCx = stageStart + stageW * 0.61;
+      const pushupCx = stageStart + stageW * 0.86;
 
       const poses = [
         buildSquatPose(squatCx, groundY, figScale, t),
         buildJumpPose(jumpCx, groundY, figScale, t),
+        buildRunPose(runCx, groundY, figScale, t),
         buildPushupPose(pushupCx, groundY, figScale, t),
       ];
 
@@ -669,5 +722,5 @@ export default function HoloRunner({ className = "" }) {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className={className} aria-label="Cyan human figures performing squats, vertical jumps, and push-ups" />;
+  return <canvas ref={canvasRef} className={className} aria-label="Four human figures performing squats, vertical jumps, running in place, and push-ups" />;
 }

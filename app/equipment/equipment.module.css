@@ -2,12 +2,12 @@
 .row{display:block;max-width:1000px;margin:0 auto;padding:40px 0;border-bottom:1px solid var(--line)}
 .name{display:flex;align-items:baseline;gap:16px;margin-bottom:18px}
 .name h2{margin:0;color:var(--navy);font-size:clamp(22px,2.8vw,34px)}
-.num{font-size:clamp(28px,4vw,48px);font-weight:800;color:#c7cbf6;line-height:1}
-.photo{position:relative;overflow:hidden;border-radius:24px;aspect-ratio:16/9;width:100%;box-shadow:0 16px 44px rgba(60,50,150,.18);background:#e6e8ff;outline:none}
+.num{font-size:clamp(28px,4vw,48px);font-weight:800;color:#c3d0e6;line-height:1}
+.photo{position:relative;overflow:hidden;border-radius:24px;aspect-ratio:16/9;width:100%;box-shadow:0 16px 44px rgba(0,33,71,.18);background:#e4ebf6;outline:none}
 .photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
 .photo:hover img,.photo:focus img{transform:scale(1.06)}
-.photo:focus-visible{outline:3px solid #6a5ae0;outline-offset:4px}
-.ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:16px;color:#3a34b0;font-weight:600;background:linear-gradient(135deg,#dfe2ff,#b9c0f5)}
+.photo:focus-visible{outline:3px solid #2f6fbf;outline-offset:4px}
+.ph{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:16px;color:#002147;font-weight:600;background:linear-gradient(135deg,#dbe5f3,#aebfdd)}
 .tip{
   position:absolute;
   left:14px;
@@ -19,8 +19,8 @@
   backdrop-filter:blur(18px) saturate(170%);
   -webkit-backdrop-filter:blur(18px) saturate(170%);
   border:1px solid rgba(255,255,255,.55);
-  box-shadow:0 8px 26px rgba(19,19,79,.14);
-  color:#13134f;
+  box-shadow:0 8px 26px rgba(0,26,56,.14);
+  color:#001a38;
   font-weight:700;
   opacity:0;
   transform:translateY(14px);

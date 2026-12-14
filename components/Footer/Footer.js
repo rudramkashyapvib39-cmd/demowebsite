@@ -16,9 +16,9 @@ export default function Footer() {
         <div>
           <h3>Quick links</h3>
           <Link href="/">Home</Link><Link href="/staff">Staff</Link><Link href="/services">Services</Link>
-          <Link href="/registration/new">New Registration</Link>
-          <Link href="/registration/existing">Track Registration</Link><Link href="/equipment">Equipment</Link><Link href="/activities">Activities</Link>
-          <Link href="/login">Login / Portal</Link>
+          <Link href="/registration">Registration</Link>
+          <Link href="/equipment">Equipment</Link><Link href="/activities">Activities</Link>
+          <Link href="/admin">Admin</Link>
         </div>
         <div>
           <h3>Contact</h3>

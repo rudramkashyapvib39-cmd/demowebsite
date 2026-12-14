@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { buildRegistrationCertificatePdf } from "../../../../lib/pdfGenerator";
 import { getSessionUser } from "../../../../lib/security";
 import { getRegistrationByAppNo, logAudit } from "../../../../lib/store";
+import { getSlot } from "../../../../lib/members";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,9 @@ export async function GET(_req, { params }) {
   if (reg.user_id !== session.uid && session.role !== "admin" && session.role !== "super_admin") {
     return NextResponse.json({ error: "Forbidden: you do not have access to this certificate." }, { status: 403 });
   }
+
+  const slot = await getSlot(reg.preferred_slot_1);
+  if (slot) reg.preferred_slot_1 = slot.label;
 
   if (reg.status !== "confirmed" && reg.status !== "registered" && reg.status !== "completed") {
     return NextResponse.json(

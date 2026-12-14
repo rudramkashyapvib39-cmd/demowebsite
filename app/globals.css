@@ -1,4 +1,4 @@
-:root{--navy:#13134f;--ink:#26265e;--violet:#3b2f9a;--blue:#4a46c0;--line:#d9dcf7;--soft:#f3f2ff}
+:root{--crimson:#8b0a1f;--navy:#001a38;--ink:#1c2e4a;--violet:#002147;--blue:#0a3a73;--line:#d5deee;--soft:#eef3fa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:"Plus Jakarta Sans",Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden;line-height:1.55}
