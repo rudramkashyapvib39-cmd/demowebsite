@@ -20,6 +20,10 @@ export default function HoloRunner({ className = "" }) {
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let isVisible = true;
+    let lastFrame = 0;
+    const TARGET_FPS = 30; // Cap frame rate to reduce scroll jank
+    const FRAME_MS = 1000 / TARGET_FPS;
 
     const pointer = { x: -9999, y: -9999, smoothX: 0, smoothY: 0, active: false };
     const sparkles = [];
@@ -58,8 +62,10 @@ export default function HoloRunner({ className = "" }) {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
-      ripples.push({ x: px, y: py, r: 8, maxR: 120, alpha: 0.72 });
-      for (let k = 0; k < 12; k++) {
+      if (ripples.length < 6) ripples.push({ x: px, y: py, r: 8, maxR: 120, alpha: 0.72 });
+      const room = Math.max(0, 40 - sparkles.length);
+      const n = Math.min(8, room);
+      for (let k = 0; k < n; k++) {
         const ang = (Math.PI * 2 * k) / 12 + Math.random() * 0.25;
         const spd = 1 + Math.random() * 2.2;
         sparkles.push({
@@ -518,6 +524,21 @@ export default function HoloRunner({ className = "" }) {
     }
 
     function frame(now) {
+      if (!isVisible || reduced) {
+        if (reduced) {
+          // still draw once for static view
+        } else {
+          rafId = 0;
+          return;
+        }
+      }
+      // Throttle to ~30fps to avoid scroll lag on the home page
+      if (!reduced && now - lastFrame < FRAME_MS) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      lastFrame = now;
+
       const t = reduced ? 0.65 : now * 0.001;
 
       const targetPX = pointer.active ? (pointer.x - width * 0.5) / (width * 0.5) : 0;
@@ -702,10 +723,29 @@ export default function HoloRunner({ className = "" }) {
         ctx.restore();
       }
 
-      if (!reduced) {
+      if (!reduced && isVisible) {
         rafId = requestAnimationFrame(frame);
+      } else {
+        rafId = 0;
       }
     }
+
+    // Pause expensive canvas animation when the hero is off-screen (fixes scroll lag)
+    const io = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            const was = isVisible;
+            isVisible = !!(entry && entry.isIntersecting);
+            if (isVisible && !was && !reduced && !rafId) {
+              lastFrame = 0;
+              rafId = requestAnimationFrame(frame);
+            }
+          },
+          { root: null, rootMargin: "80px", threshold: 0.05 }
+        )
+      : null;
+    if (io && canvas) io.observe(canvas);
 
     if (reduced) {
       frame(performance.now());
@@ -715,6 +755,8 @@ export default function HoloRunner({ className = "" }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      rafId = 0;
+      io?.disconnect();
       window.removeEventListener("resize", resize);
       host?.removeEventListener("pointermove", onMove);
       host?.removeEventListener("pointerleave", onLeave);

@@ -329,7 +329,7 @@
 /* Brand wordmark: VIT (navy) Motion (black) X (crimson) */
 .vit{color:#002147}
 .motion{color:#0a0a0a}
-.crimson{color:#5b2a2f} /* X red sampled from the printed logo and corrected for photo exposure */
+.crimson{color:#8B0A1F} /* Deep crimson matching the printed MotionX logo red from the photo */
 /* Logo typeface: Times-style serif, as on the printed MotionX sign */
 .title,.tag{font-family:"Times New Roman",Times,Tinos,"Liberation Serif",serif}
 .title{font-weight:700;letter-spacing:0}
